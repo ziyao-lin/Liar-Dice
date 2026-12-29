@@ -26,17 +26,13 @@ class BasicRuleAgent:
         if last_guess.count > self.challenge_threshold:
             return Challenge()
 
-        current_mode = last_guess.mode
-        current_count = last_guess.count
-        current_face = last_guess.face
-
-        if current_face < 6:
-            if current_mode == '斋' and current_face == 1:
-                return Guess(mode=current_mode, count=current_count, face=2)
-            return Guess(mode=current_mode, count=current_count, face=current_face + 1)
-        else:
-            new_face = 1 if current_mode == '斋' else 2
-            return Guess(mode=current_mode, count=current_count + 1, face=new_face)
+        order = (2, 3, 4, 5, 6) if last_guess.mode == '飞' else (2, 3, 4, 5, 6, 1)
+        index = order.index(last_guess.face)
+        if index + 1 < len(order):
+            return Guess(last_guess.mode, last_guess.count, order[index + 1])
+        if last_guess.count < observation["total_dice_on_table"]:
+            return Guess(last_guess.mode, last_guess.count + 1, order[0])
+        return Challenge()
 
 
 # --------------------------- 概率驱动版本（推荐） ---------------------------
@@ -214,7 +210,7 @@ class ProbabilisticBasicAgent:
             new_c = max(min_c, last.count * 2)
             face = self._best_face('飞', my_counts)
             g = Guess(mode='飞', count=new_c, face=face)
-            if self._is_greater(g, last) and g.face != 1 and g.count >= min_c:
+            if self._is_greater(g, last) and g.face != 1 and min_c <= g.count <= total:
                 cands.append(g)
 
         # 去重（可能不同路径产生相同候选）

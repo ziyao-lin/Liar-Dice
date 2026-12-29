@@ -23,7 +23,7 @@ class HeuristicRuleAgent:
 
     def get_action(self, observation: Dict) -> Action:
         # observation 是字典，其中包括的元素有 ['my_dice_counts'], ["last_guess"] 和 ['game_round_history']
-        max_face = 0
+        max_face = 2
         max_num = 0
         for i in range(1, 6):
             if observation['my_dice_counts'][i] > max_num:
@@ -83,7 +83,7 @@ class HeuristicRuleAgent:
 
     def calculate_expectation(self,  observation: Dict, mode='飞'):
         # 基于手牌和场上情况来计算期望
-        unknown_total_dice_num = (self.num_players - 1) * 5
+        unknown_total_dice_num = observation["total_dice_on_table"] - sum(observation["my_dice_counts"])
         expect_unknown_every_face_dice_num = unknown_total_dice_num / 6
         expect_dice_counts = list(observation['my_dice_counts'])
         if mode == '飞':

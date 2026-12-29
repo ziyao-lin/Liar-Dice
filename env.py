@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import gymnasium
 from pettingzoo import AECEnv
 from pettingzoo.utils import wrappers
-from pettingzoo.utils.agent_selector import agent_selector
+from pettingzoo.utils.agent_selector import AgentSelector
 
 # --- Data Structures (as defined before) ---
 
@@ -59,7 +59,10 @@ class LiarDiceEnv(AECEnv):
         super().__init__()
         assert num_players >= 2, "Game requires at least 2 players"
         
+        if dice_per_player < 2:
+            raise ValueError("At least two dice per player are needed for a legal opening bid")
         self.num_players = num_players
+        self._rng = np.random.RandomState(np.random.randint(0, 2**32, dtype=np.uint32))
         self.dice_per_player = dice_per_player
         self.total_dice = num_players * dice_per_player
         self.render_mode = render_mode
@@ -84,7 +87,7 @@ class LiarDiceEnv(AECEnv):
         self.last_guesser: Optional[str] = None
         self._round_loser: Optional[str] = None
         
-        self._agent_selector = agent_selector(self.possible_agents)
+        self._agent_selector = AgentSelector(self.possible_agents)
         
     def observation_space(self, agent):
         return self._observation_spaces[agent]
@@ -97,7 +100,7 @@ class LiarDiceEnv(AECEnv):
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
         """Resets the environment for a new match."""
         if seed is not None:
-            np.random.seed(seed)
+            self._rng = np.random.RandomState(seed)
 
         self.agents = self.possible_agents[:]
         self.rewards = {agent: 0 for agent in self.agents}
@@ -109,6 +112,7 @@ class LiarDiceEnv(AECEnv):
         self.penalties = {agent: 0 for agent in self.agents}
         self._round_loser = None # No loser at the start of the match
         self.agent_selection = None # Initialize agent_selection
+        self._skip_agent_selection = None
 
         self._start_new_round()
 
@@ -125,13 +129,15 @@ class LiarDiceEnv(AECEnv):
         Executes a single step for the current agent.
         The step is from the perspective of the agent who just acted.
         """
-        if self.terminations[self.agent_selection]:
+        if self.terminations[self.agent_selection] or self.truncations[self.agent_selection]:
             # If agent is done, we must call step() on it until all agents are done.
             # aec_env.py requires this. A dummy step is performed.
             self._was_dead_step(action)
             return
 
         agent_id = self.agent_selection
+        self._cumulative_rewards[agent_id] = 0
+        self._clear_rewards()
         
         is_round_over = False
         
@@ -173,7 +179,7 @@ class LiarDiceEnv(AECEnv):
             self.terminations = {agent: True for agent in self.agents}
 
         # Accumulate rewards
-        self._cumulative_rewards[agent_id] = self.rewards[agent_id]
+        self._accumulate_rewards()
         
         # If the render mode is human, render the state
         if self.render_mode == "human":
@@ -267,16 +273,16 @@ class LiarDiceEnv(AECEnv):
         self.last_guesser = None
 
         for agent in self.agents:
-            self.player_hands[agent] = np.random.randint(1, 7, size=self.dice_per_player)
+            self.player_hands[agent] = self._rng.randint(1, 7, size=self.dice_per_player)
 
         # Determine starting player
         if self._round_loser is None:  # First round of match
-            start_agent_idx = np.random.randint(self.num_players)
+            start_agent_idx = self._rng.randint(self.num_players)
             start_agent = self.possible_agents[start_agent_idx]
         else:  # Loser of previous round starts
             start_agent = self._round_loser
 
-        self._agent_selector = agent_selector(self.agents)
+        self._agent_selector = AgentSelector(self.agents)
         self._agent_selector.reset()
 
         # Advance selector until it points to the chosen starting agent
@@ -316,16 +322,18 @@ class LiarDiceEnv(AECEnv):
 
     def _is_legal(self, guess: Guess) -> bool:
         """Checks if a guess is legal given the current game state."""
-        # Rule: 飞模式禁止喊1
+        return self._is_legal_at(guess, self.last_guess)
+
+    def _is_legal_at(self, guess: Guess, last_guess: Optional[Guess]) -> bool:
+        if guess.mode not in ('飞', '斋') or not 1 <= guess.face <= 6:
+            return False
+        if not 1 <= guess.count <= self.total_dice:
+            return False
         if guess.mode == '飞' and guess.face == 1:
             return False
-
-        # Rule: First guess count must be > num_players
-        if self.last_guess is None:
+        if last_guess is None:
             return guess.count > self.num_players
-
-        # Rule: New guess must be greater than the last guess
-        return self._is_strictly_greater(new_guess=guess, old_guess=self.last_guess)
+        return self._is_strictly_greater(new_guess=guess, old_guess=last_guess)
 
     @staticmethod
     def _is_strictly_greater(new_guess: Guess, old_guess: Guess) -> bool:
@@ -447,7 +455,7 @@ class LiarDiceEnv(AECEnv):
         # 检查所有猜测动作的合法性
         for action_id in range(1, total_actions):
             guess = self.action_to_object(action_id)
-            if self._is_legal(guess):
+            if self._is_legal_at(guess, last_guess):
                 mask[action_id] = True
 
         return mask

@@ -4,7 +4,6 @@ import re
 import time
 from typing import Dict, Optional, List
 from env import Guess, Challenge, Action
-from openai import OpenAI
 
 
 class LLMAgent:
@@ -50,10 +49,10 @@ class LLMAgent:
             self.use_api = use_api
 
         # 创建OpenAI兼容客户端
-        self.client = OpenAI(
-            base_url=self.api_base,
-            api_key=self.api_key
-        )
+        self.client = None
+        if self.use_api:
+            from openai import OpenAI
+            self.client = OpenAI(base_url=self.api_base, api_key=self.api_key)
 
         # 统计追踪（用于测试评估）
         self.stats = {

@@ -1,0 +1,57 @@
+{
+  "num_players": 2,
+  "dice_per_player": 5,
+  "seed": 42,
+  "max_turns": 200,
+  "seat_protocol": "paired deals, swapped policy seats",
+  "results": [
+    {
+      "policy": "random",
+      "opponent": "random",
+      "games": 200,
+      "wins": 103,
+      "losses": 97,
+      "unfinished": 0,
+      "win_rate": 0.515,
+      "mean_turns": 5.24,
+      "challenge_rate": 0.19083969465648856,
+      "illegal_actions": 0
+    },
+    {
+      "policy": "random",
+      "opponent": "conservative",
+      "games": 200,
+      "wins": 5,
+      "losses": 195,
+      "unfinished": 0,
+      "win_rate": 0.025,
+      "mean_turns": 2.575,
+      "challenge_rate": 0.3883495145631068,
+      "illegal_actions": 0
+    },
+    {
+      "policy": "random",
+      "opponent": "aggressive",
+      "games": 200,
+      "wins": 0,
+      "losses": 200,
+      "unfinished": 0,
+      "win_rate": 0.0,
+      "mean_turns": 2.74,
+      "challenge_rate": 0.36496350364963503,
+      "illegal_actions": 0
+    },
+    {
+      "policy": "random",
+      "opponent": "probabilistic",
+      "games": 200,
+      "wins": 7,
+      "losses": 193,
+      "unfinished": 0,
+      "win_rate": 0.035,
+      "mean_turns": 2.725,
+      "challenge_rate": 0.3669724770642202,
+      "illegal_actions": 0
+    }
+  ]
+}

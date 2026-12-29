@@ -1,0 +1,4 @@
+# Core environment and offline policies (Python 3.12 tested).
+numpy==1.26.4
+gymnasium==1.1.1
+pettingzoo==1.25.0

@@ -148,6 +148,8 @@ class SpecializedEvaluator:
         deterministic: bool = True,
         verbose: bool = True,
     ):
+        if num_players != 2:
+            raise ValueError("This evaluator currently supports two-player matches")
         self.model_path = model_path
         self.num_players = num_players
         self.dice_per_player = dice_per_player
@@ -189,7 +191,11 @@ class SpecializedEvaluator:
             print(f"总对局数: {num_games}")
             print(f"{'=' * 60}")
 
+        if num_games <= 0:
+            raise ValueError("num_games must be positive")
         wins = 0
+        losses = 0
+        unfinished = 0
         total_rounds = 0
         episode_lengths: List[int] = []
         policy_actions = defaultdict(int)
@@ -229,9 +235,13 @@ class SpecializedEvaluator:
                 if all(self.env.terminations.values()) or all(self.env.truncations.values()):
                     break
 
-            reward = self.env.rewards.get("player_0", 0)
-            if reward >= 0:
-                wins += 1
+            if all(self.env.terminations.values()):
+                if self.env.rewards["player_0"] == 1:
+                    wins += 1
+                else:
+                    losses += 1
+            else:
+                unfinished += 1
 
             total_rounds += round_count
             episode_lengths.append(round_count)
@@ -262,6 +272,8 @@ class SpecializedEvaluator:
             "opponent": opponent_name,
             "num_games": num_games,
             "wins": wins,
+            "losses": losses,
+            "unfinished": unfinished,
             "winrate": winrate,
             "avg_game_length": avg_rounds,
             "total_rounds": total_rounds,
@@ -283,6 +295,7 @@ class SpecializedEvaluator:
         print(f"\n{'-' * 60}")
         print(f"对局总结: PPO vs {result['opponent']}")
         print(f"PPO胜场: {result['wins']} / {result['num_games']} ({result['winrate']:.1%})")
+        print(f"未结束: {result['unfinished']}")
         print(f"平均回合数: {result['avg_game_length']:.2f}")
         print(f"耗时: {result['elapsed_time']:.2f} 秒")
         print("动作统计：")
@@ -444,11 +457,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="使用随机策略（关闭则为贪心）",
     )
-    parser.add_argument(
-        "--no-llm",
-        action="store_true",
-        help="排除 OptimizedLLMAgent 对手（默认包含）",
-    )
+    llm = parser.add_mutually_exclusive_group()
+    llm.add_argument("--include-llm", action="store_true",
+                     help="Include API-backed LLM opponent explicitly")
+    llm.add_argument("--no-llm", action="store_true",
+                     help="Offline only (default; legacy flag retained)")
     parser.add_argument(
         "--json",
         action="store_true",
@@ -510,7 +523,7 @@ def main() -> None:
 
     results = evaluator.run_full_evaluation(
         num_games=max(1, args.num_games),
-        include_llm=not args.no_llm,  # 默认包含 LLM，除非指定 --no-llm
+        include_llm=args.include_llm,
     )
 
     if args.save_results and not args.json:
@@ -524,6 +537,9 @@ def main() -> None:
                     "opponent": name,
                     "num_games": res["num_games"],
                     "winrate": res["winrate"],
+                    "wins": res["wins"],
+                    "losses": res["losses"],
+                    "unfinished": res["unfinished"],
                     "avg_game_length": res["avg_game_length"],
                 }
             )

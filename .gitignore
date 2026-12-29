@@ -9,4 +9,5 @@ TODO.md
 CLAUDE.md
 runs
 .mcp.json
-AGENTS.md
+.venv/
+evaluation_results*.txt

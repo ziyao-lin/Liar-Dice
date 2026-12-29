@@ -33,7 +33,7 @@ def is_strictly_greater(new_guess, old_guess) -> bool:
 def get_legal_actions(observation: Dict, num_players: int) -> List[Action]:
     """Get all legal actions for current observation"""
     legal_actions = []
-    total_dice = 5 * num_players
+    total_dice = observation["total_dice_on_table"]
     last_guess = observation['last_guess']
 
     # Always add challenge if there's a previous guess

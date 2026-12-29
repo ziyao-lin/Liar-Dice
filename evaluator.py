@@ -13,6 +13,8 @@ evaluator.py - DQN模型性能评估器
 """
 
 import argparse
+import contextlib
+import sys
 import time
 from pathlib import Path
 from typing import Dict
@@ -63,6 +65,8 @@ class ModelEvaluator:
             num_players: 游戏玩家数量
             device: 计算设备（'cpu' 或 'cuda'）
         """
+        if num_players != 2:
+            raise ValueError("This evaluator currently supports two-player matches")
         self.model_path = Path(model_path)
         self.num_players = num_players
         self.device = device
@@ -125,7 +129,11 @@ class ModelEvaluator:
             print(f"{'='*60}\n")
 
         # 统计变量
+        if num_games <= 0:
+            raise ValueError("num_games must be positive")
         dqn_wins = 0
+        opponent_wins = 0
+        unfinished = 0
         total_rounds = 0
         dqn_actions = defaultdict(int)
         opponent_actions = defaultdict(int)
@@ -173,11 +181,13 @@ class ModelEvaluator:
                 if all(self.env.terminations.values()):
                     break
 
-            # 统计结果（检查谁赢了）
-            # 在Liar's Dice中，rewards为-1表示输，0表示赢或平局
-            dqn_reward = self.env.rewards.get('player_0', 0)
-            if dqn_reward >= 0:  # DQN没有输
-                dqn_wins += 1
+            if all(self.env.terminations.values()):
+                if self.env.rewards["player_0"] == 1:
+                    dqn_wins += 1
+                else:
+                    opponent_wins += 1
+            else:
+                unfinished += 1
 
             total_rounds += round_count
             game_lengths.append(round_count)
@@ -206,7 +216,8 @@ class ModelEvaluator:
             'opponent': opponent_name,
             'num_games': num_games,
             'dqn_wins': dqn_wins,
-            'opponent_wins': num_games - dqn_wins,
+            'opponent_wins': opponent_wins,
+            'unfinished': unfinished,
             'winrate': winrate,
             'avg_game_length': avg_game_length,
             'total_rounds': total_rounds,
@@ -231,7 +242,8 @@ class ModelEvaluator:
         print(f"{'-'*60}")
         print(f"总对局数:   {result['num_games']}")
         print(f"DQN胜场:    {result['dqn_wins']} ({result['winrate']:.1%})")
-        print(f"对手胜场:   {result['opponent_wins']} ({1-result['winrate']:.1%})")
+        print(f"对手胜场:   {result['opponent_wins']} ({result['opponent_wins']/result['num_games']:.1%})")
+        print(f"未结束:     {result['unfinished']}")
         print(f"平均回合数: {result['avg_game_length']:.1f}")
         print(f"总耗时:     {result['elapsed_time']:.2f}秒")
         print(f"\n动作统计:")
@@ -316,7 +328,7 @@ class ModelEvaluator:
                 llm_agent = OptimizedLLMAgent('opponent', num_players=self.num_players, use_api=True)
                 print(f"LLM Agent 创建完成: has_api={llm_agent.has_api}, use_api={llm_agent.use_api}")
                 
-                llm_games = int(num_games / 10)
+                llm_games = max(1, int(num_games / 10))
                 print(f"开始 LLM 对局评估 ({llm_games} 局)...")
                 all_results['LLM'] = self.evaluate_against_opponent(
                     'OptimizedLLMAgent',
@@ -410,7 +422,8 @@ class ModelEvaluator:
                 f.write(f"{'-'*40}\n")
                 f.write(f"对局数: {result['num_games']}\n")
                 f.write(f"DQN胜场: {result['dqn_wins']} ({result['winrate']:.1%})\n")
-                f.write(f"对手胜场: {result['opponent_wins']} ({1-result['winrate']:.1%})\n")
+                f.write(f"对手胜场: {result['opponent_wins']} ({result['opponent_wins']/result['num_games']:.1%})\n")
+                f.write(f"未结束: {result['unfinished']}\n")
                 f.write(f"平均回合数: {result['avg_game_length']:.2f}\n")
                 f.write(f"DQN挑战率: {result['dqn_challenge_rate']:.1%}\n")
                 f.write(f"对手挑战率: {result['opponent_challenge_rate']:.1%}\n")
@@ -462,27 +475,32 @@ def main():
                 pass
 
     # 创建评估器
-    evaluator = ModelEvaluator(
-        model_path=model_path or 'models/dqn_model.pth',
-        num_players=args.num_players,
-        device=args.device,
-        history_len=history_len
-    )
+    with contextlib.redirect_stdout(sys.stderr if args.json else sys.stdout):
+        evaluator = ModelEvaluator(
+            model_path=model_path or 'models/dqn_model.pth',
+            num_players=args.num_players,
+            device=args.device,
+            history_len=history_len
+        )
 
     # 运行评估
     if args.json:
         # 输出除 LLM 外所有内置对手的评估结果（JSON 列表）
-        results = evaluator.run_full_evaluation(
-            num_games=args.num_games,
-            include_heuristic=not args.no_heuristic,
-            include_llm=False
-        )
+        with contextlib.redirect_stdout(sys.stderr):
+            results = evaluator.run_full_evaluation(
+                num_games=args.num_games,
+                include_heuristic=not args.no_heuristic,
+                include_llm=False
+            )
         payload = []
         for name, res in results.items():
             payload.append({
                 'opponent': name,
                 'num_games': res['num_games'],
                 'winrate': res['winrate'],
+                'wins': res['dqn_wins'],
+                'losses': res['opponent_wins'],
+                'unfinished': res['unfinished'],
                 'avg_game_length': res['avg_game_length']
             })
         print(json.dumps(payload, ensure_ascii=False))

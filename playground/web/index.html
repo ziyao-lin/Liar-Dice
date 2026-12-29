@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liar-Dice Playground</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <header><div class="brand"><span class="brand-die">⚄</span> Liar-Dice <span class="muted">/ playground</span></div><a href="#learning">Learning evidence ↓</a></header>
+  <main>
+    <section class="intro"><h1>Call their bluff.</h1><p>Five dice each. One hidden hand. Play against a trained or tuned agent and inspect its decisions after the reveal.</p></section>
+    <div class="workspace">
+      <section class="table" aria-label="Game table">
+        <div class="seat"><div><span class="eyebrow">OPPONENT</span><h2 id="opponent-title">Opponent</h2></div><div class="dice" id="opponent-hand" aria-label="Opponent dice"></div></div>
+        <div class="felt">
+          <div class="eyebrow" id="turn-label">Loading</div><div class="bid" id="current-bid">—</div>
+          <div id="result-note" class="muted"></div>
+        </div>
+        <div class="seat human"><div><span class="eyebrow">YOUR HAND</span><h2>You</h2></div><div class="dice" id="your-hand"></div></div>
+        <div class="actions">
+          <div class="action-heading"><h3>Make a bid</h3><button id="challenge" class="challenge">Challenge</button></div>
+          <div class="controls"><label>Mode<select id="mode"><option value="wild">Wild · ones count</option><option value="exact">Exact · face only</option></select></label><label>Quantity<select id="count"></select></label><label>Face<select id="face"></select></label><button id="bid" class="primary">Bid</button></div>
+          <p class="muted small" id="hint"></p>
+        </div>
+      </section>
+      <aside>
+        <section class="side"><div class="action-heading"><h2>Round</h2><button id="new">New round</button></div><label>Opponent<select id="opponent"><option value="probabilistic">Probability rule</option></select></label><div class="score"><div><span>You</span><b id="wins">0</b></div><span>:</span><div><span>Agent</span><b id="losses">0</b></div></div><div id="history" class="history"></div></section>
+        <details class="side rules"><summary>How to play</summary><p>Bid how many dice of a face exist across both hands. In Wild, ones count toward faces 2–6; Exact counts only that face. A same-mode bid must raise quantity or face (Exact ranks one highest). Switching Wild → Exact requires at least half the quantity, rounded up; Exact → Wild requires at least double. Open with at least three dice. Challenge: if the previous bid is false, its bidder loses; otherwise the challenger loses.</p><p>A round ends at a challenge or the 200-action limit; the latter is unfinished, not a win.</p></details>
+      </aside>
+    </div>
+    <section class="review" id="review" hidden><h2>Replay the decisions</h2><p class="muted">Policy probabilities are the model’s distribution over legal actions, not its confidence in winning. The dice-only estimate assumes independent hidden dice and ignores bidding signals.</p><div id="replay"></div></section>
+    <section id="learning" class="review"><h2>Learning evidence</h2><p class="muted" id="evidence-note">No checkpoint evaluation attached.</p><div id="evidence"></div></section>
+  </main>
+  <footer>Original Liar-Dice environment · Local demo · No accounts or external calls</footer>
+  <script src="/app.js"></script>
+</body></html>
