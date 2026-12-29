@@ -2,7 +2,7 @@
 
 **与智能体交手，复盘不完美信息博弈中的决策。**
 
-[English](README.md) · [在线对局](https://ziyao-lin.github.io/Liar-Dice/) · [本地体验](#开始体验) · [实验结果](#实验结果) · [研究环境](#研究环境)
+[English](README.md) · [在线对局](https://liardice.senyao.org/) · [本地体验](#开始体验) · [实验结果](#实验结果) · [研究环境](#研究环境)
 
 大话骰是一个关于推断和虚张声势的游戏：你知道自己的骰子，却不知道对手的骰子。叫点表达整桌骰子的匹配数量，对手必须加叫或开盅。
 
@@ -10,7 +10,7 @@
 
 ## 开始体验
 
-**[直接在线体验](https://ziyao-lin.github.io/Liar-Dice/)**，或下载仓库并在浏览器中直接打开 [site/index.html](site/index.html)。页面自包含，对局无需安装依赖、联网、登录、API Key 或 GPU。
+**[直接在线体验](https://liardice.senyao.org/)**，或下载仓库并在浏览器中直接打开 [site/index.html](site/index.html)。页面自包含，对局无需安装依赖、联网、登录、API Key 或 GPU。
 
 - 两套规则：经典大话骰、港式大话骰；双人，每人五颗骰子。
 - 三种智能体：概率策略、调优概率策略、PPO 学习策略。经典规则的 PPO 是跨规则动作投影，并非在经典规则上重新训练。
