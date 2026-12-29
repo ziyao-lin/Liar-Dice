@@ -6,7 +6,7 @@
 
 **[▶ Play online](https://liardice.senyao.org/)** · [Agent results](#agent-results) · [Quick start](#quick-start) · [Experiments](docs/experiments.md) · [简体中文](README.zh-CN.md)
 
-Liar's Dice is a game of bluffing and inference: each player sees only their own dice, yet bids on the total across both hands. Liar Dice Playground brings a PettingZoo multi-agent reinforcement learning environment into the browser, where you can challenge real policies and inspect their decisions under imperfect information.
+In Liar's Dice, you bid on how many dice match a face across both hands, without seeing your opponent's dice. This playground brings a PettingZoo multi-agent reinforcement learning environment for imperfect-information games into the browser.
 
 [![A real Hong Kong-style round against Learned PPO: selecting a bid, the opponent's raise, revealing the dice, the result, and the agent's decision replay.](assets/playground-demo.gif)](https://liardice.senyao.org/)
 
@@ -15,7 +15,7 @@ Liar's Dice is a game of bluffing and inference: each player sees only their own
 ## From play to analysis
 
 - **Play.** Choose Classic or Hong Kong-style rules and a compatible opponent. Each player has five dice. Play in English or Simplified Chinese on desktop or mobile.
-- **Replay.** Revisit any move with only the acting player's original information visible. Inspect the bid faced, the chosen action, a dice-only probability estimate and, for PPO, the actual action probabilities. Show the final outcome separately or [export the replay](docs/playground.md#rules-and-policies) as JSON.
+- **Replay.** Revisit any move with only the acting player's original information visible. Inspect the bid faced, the chosen action, a dice-only probability estimate and, for PPO, the actual action probabilities. Show the final outcome separately or export the replay as JSON.
 - **Compare.** The Agent Gallery exposes measured win rates across the available opponents and rule sets.
 
 For example, in the round above, PPO raised four twos to four threes. The human challenged, but five matching dice made the bid true. The replay reveals the agent's own hand and its 34.5% action probability for the chosen raise—not a 34.5% chance of winning.

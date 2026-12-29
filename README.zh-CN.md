@@ -6,7 +6,7 @@
 
 **[▶ 在线试玩](https://liardice.senyao.org/)** · [实验结果](#实验结果) · [快速开始](#快速开始) · [实验指南](docs/experiments.md) · [English](README.md)
 
-大话骰是一个关于推断和虚张声势的游戏：玩家只能看到自己的骰子，却需要判断双方骰子的总数。Liar Dice Playground 将原有的 PettingZoo 多智能体强化学习环境带入浏览器，让玩家直接挑战真实策略，并观察它们在不完美信息下的决策。
+大话骰是一种关于推断和虚张声势的博弈：玩家只能看到自己的骰子，却要叫出双方骰子中符合某个点数的数量。Liar Dice Playground 将原有的 PettingZoo 多智能体强化学习环境带入浏览器，让玩家直接挑战真实策略，并观察它们在不完美信息下的决策。
 
 [![与 PPO 智能体真实进行的一局港式大话骰：选择叫点、对手加叫、揭盅结算与智能体视角复盘。](assets/playground-demo.gif)](https://liardice.senyao.org/)
 
