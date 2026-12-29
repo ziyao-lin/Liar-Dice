@@ -2,7 +2,7 @@
 
 **Play against AI agents. Explore how they decide under imperfect information.**
 
-[中文](README.zh-CN.md) · [Play locally](#play) · [Agent results](#agent-results) · [Research environment](#research-environment)
+[中文](README.zh-CN.md) · [Play online](https://ziyao-lin.github.io/Liar-Dice/) · [Play locally](#play) · [Agent results](#agent-results) · [Research environment](#research-environment)
 
 Liar's Dice is a game of bluffing and inference: you know your own dice, but not your opponent's. A bid claims how many dice of a given face are on the table. The opponent must raise the bid or challenge it.
 
@@ -11,7 +11,7 @@ This playground brings a multi-agent reinforcement learning environment into an 
 
 ## Play
 
-Open [site/index.html](site/index.html) in any modern browser after downloading the repository. The HTML is self-contained; no account, API key, internet connection, server, Python installation or GPU is needed for gameplay.
+**[Play in your browser](https://ziyao-lin.github.io/Liar-Dice/)**, or open [site/index.html](site/index.html) in any modern browser after downloading the repository. The HTML is self-contained; no account, API key, internet connection, server, Python installation or GPU is needed for gameplay.
 
 - **Two rule families:** Classic and Hong Kong style (wild/exact bidding), with five dice per player.
 - **Three opponents:** a probability rule, a tuned probability rule, and a trained PPO policy. The Classic version of PPO uses an explicit action-space projection, rather than a policy trained on Classic.
